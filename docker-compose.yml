@@ -1,0 +1,38 @@
+services:
+  profileservice:
+    image: simyj/trailapp-profileservice-api:latest
+    container_name: profileservice-container
+    environment:
+      DB_SERVER: "host.docker.internal,1433"
+      DB_NAME: "TrailAppDB"
+      DB_USER: "sa"
+      DB_PASSWORD: "Admin@2026"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  activityservice:
+    image: simyj/trailapp-activityservice-api:latest
+    container_name: activityservice-container
+    environment:
+      DB_SERVER: "host.docker.internal,1433"
+      DB_NAME: "TrailAppDB"
+      DB_USER: "sa"
+      DB_PASSWORD: "Admin@2026"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "5001:5001"
+    restart: unless-stopped
+
+  ui:
+    image: simyj/trailapp-profileservice-ui:latest
+    container_name: trailapp-ui
+    ports:
+      - "8080:8080"
+    depends_on:
+      - profileservice
+      - activityservice
+    restart: unless-stopped

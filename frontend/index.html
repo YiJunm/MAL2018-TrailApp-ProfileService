@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Country Trust · TrailApp Profiles</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">Country Trust · TrailApp</span>
+      <span class="brand-sub" id="roleBadge">ProfileService</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="currentUserLabel" class="user-pill"></span>
+      <button id="logoutBtn" class="btn btn-outline" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBox" class="alert hidden" role="status"></div>
+
+    <!-- General User View -->
+    <section id="generalUserSection" class="hidden" aria-label="General User Profile">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="userCardTitle">My Profile</h2>
+          <p class="muted" id="userCardHint">
+            View or update your profile details, location, difficulty, and preferences (or create a new profile if none exists yet).
+          </p>
+
+          <form id="myProfileForm" class="stack-form" novalidate>
+            <label for="myUsername">Username (required for creating/updating profile)</label>
+            <input
+              id="myUsername"
+              name="username"
+              type="text"
+              maxlength="60"
+              placeholder="Enter your username"
+              required
+            />
+
+            <label for="myLocation">Location</label>
+            <input
+              id="myLocation"
+              name="location"
+              type="text"
+              maxlength="100"
+              placeholder="e.g. Plymouth, Devon"
+            />
+
+            <label for="myDifficulty">Preferred Trail Difficulty</label>
+            <select id="myDifficulty" name="difficulty">
+              <option value="Easy">Easy · Gentle walks & accessible paths</option>
+              <option value="Moderate" selected>Moderate · Half-day loops & coastal trails</option>
+              <option value="Challenging">Challenging · Steep ridges & long hikes</option>
+            </select>
+
+            <label for="myPreferences">Trail Preferences</label>
+            <input
+              id="myPreferences"
+              name="preferences"
+              type="text"
+              maxlength="200"
+              placeholder="e.g. Coastal walks, historic gardens, woodland loops"
+            />
+
+            <label for="myBio">Bio / About Me</label>
+            <input
+              id="myBio"
+              name="bio"
+              type="text"
+              maxlength="240"
+              placeholder="Short personal note about your outdoor interests"
+            />
+
+            <div class="btn-row">
+              <button id="saveMyProfileBtn" class="btn btn-primary" type="submit">Save Profile</button>
+              <button id="deleteMyProfileBtn" class="btn btn-danger" type="button">Delete My Profile</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Activity Summary & Saved Trails</h2>
+          <p class="muted">Overview of your completed walks, distance logged, and bookmarked Country Trust trails.</p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="statTrailsCompleted">0</div>
+              <div class="stat-label">Trails Completed</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statDistanceKm">0 km</div>
+              <div class="stat-label">Total Distance</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statSavedCount">0</div>
+              <div class="stat-label">Saved Trails</div>
+            </div>
+          </div>
+
+          <h3 class="sub-heading">Log Completed Activity</h3>
+          <form id="logActivityForm" class="stack-form" novalidate>
+            <label for="actTrailName">Trail Name</label>
+            <input
+              id="actTrailName"
+              type="text"
+              maxlength="120"
+              placeholder="e.g. Cornwall Coast Path"
+              required
+            />
+
+            <label for="actType">Activity Type</label>
+            <input
+              id="actType"
+              type="text"
+              maxlength="50"
+              value="Hiking"
+              required
+            />
+
+            <label for="actDistanceKm">Distance (km)</label>
+            <input
+              id="actDistanceKm"
+              type="number"
+              step="0.1"
+              min="0.1"
+              placeholder="e.g. 9.5"
+              required
+            />
+
+            <label for="actDurationMins">Duration (mins)</label>
+            <input
+              id="actDurationMins"
+              type="number"
+              min="1"
+              placeholder="e.g. 140"
+              required
+            />
+
+            <label for="actCompletedDate">Completed Date</label>
+            <input
+              id="actCompletedDate"
+              type="date"
+              value="2026-12-02"
+              required
+            />
+
+            <div class="btn-row">
+              <button id="logActivityBtn" class="btn btn-primary" type="submit">Log Activity</button>
+            </div>
+          </form>
+
+          <h3 class="sub-heading">Logged Activities</h3>
+          <ul id="loggedActivitiesList" class="trail-list"></ul>
+
+          <h3 class="sub-heading">Saved / Bookmarked Trails</h3>
+          <form id="addTrailForm" class="add-trail-form" novalidate>
+            <input
+              id="newTrailInput"
+              class="add-trail-input"
+              type="text"
+              maxlength="120"
+              placeholder="Add a trail, e.g. Tintagel Castle Path · Moderate"
+            />
+            <button id="addTrailBtn" class="btn btn-outline add-trail-btn" type="submit">Add Trail</button>
+          </form>
+          <ul id="savedTrailsList" class="trail-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Administrator View -->
+    <section id="adminSection" class="hidden" aria-label="Administrator User Management">
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>All User Profiles (Administrator)</h2>
+            <p class="muted">Inspect user profiles for support tickets or misconduct reports, add accounts, update invalid data, or remove spam accounts.</p>
+          </div>
+          <div class="btn-row">
+            <input
+              id="adminSearchInput"
+              type="search"
+              placeholder="Filter by username or email..."
+              aria-label="Filter users"
+            />
+            <button id="refreshUsersBtn" class="btn btn-outline" type="button">Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Location & Difficulty</th>
+                <th>Preferences</th>
+                <th>Saved</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Add New User Card -->
+      <div id="adminAddCard" class="card top-gap">
+        <h3>Add New User</h3>
+        <p class="muted">Create a new General User or Administrator account directly and refresh the user table.</p>
+        <form id="adminAddForm" class="stack-form" novalidate>
+          <label for="addUsername">Username (required)</label>
+          <input id="addUsername" type="text" maxlength="60" placeholder="Enter username" required />
+
+          <label for="addEmail">Email (required)</label>
+          <input id="addEmail" type="email" maxlength="120" placeholder="e.g. user@example.com" required />
+
+          <label for="addRoleId">Role ID</label>
+          <select id="addRoleId">
+            <option value="2" selected>2 · General User</option>
+            <option value="1">1 · Administrator</option>
+          </select>
+
+          <label for="addLocation">Location</label>
+          <input id="addLocation" type="text" maxlength="100" placeholder="e.g. Plymouth, UK" />
+
+          <label for="addDifficulty">Preferred Difficulty</label>
+          <select id="addDifficulty">
+            <option value="Easy">Easy</option>
+            <option value="Moderate" selected>Moderate</option>
+            <option value="Challenging">Challenging</option>
+          </select>
+
+          <label for="addPreferences">Trail Preferences</label>
+          <input id="addPreferences" type="text" maxlength="200" placeholder="e.g. Coastal paths, woodland loops" />
+
+          <div class="btn-row">
+            <button id="addUserBtn" class="btn btn-primary" type="submit">Add</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- View Single User Details Card -->
+      <div id="adminDetailCard" class="card hidden top-gap">
+        <div class="section-header" style="margin-bottom: 10px;">
+          <div>
+            <h3>User Profile Details #<span id="detailUserId"></span></h3>
+            <p class="muted" style="margin-bottom: 0;">Full profile inspection for support tickets or misconduct investigation.</p>
+          </div>
+          <button id="closeDetailBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+        </div>
+        <div id="detailContent" class="stack-form"></div>
+      </div>
+
+      <!-- Edit User Card -->
+      <div id="adminEditCard" class="card hidden top-gap">
+        <h3>Edit User Profile #<span id="editUserIdLabel"></span></h3>
+        <p class="muted">Correct invalid profile fields or assist with account support requests.</p>
+        <form id="adminEditForm" class="stack-form" novalidate>
+          <label for="editUsername">Username (required)</label>
+          <input id="editUsername" type="text" maxlength="60" required />
+
+          <label for="editEmail">Email</label>
+          <input id="editEmail" type="email" maxlength="120" />
+
+          <label for="editLocation">Location</label>
+          <input id="editLocation" type="text" maxlength="100" />
+
+          <label for="editDifficulty">Preferred Difficulty</label>
+          <select id="editDifficulty">
+            <option value="Easy">Easy</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Challenging">Challenging</option>
+          </select>
+
+          <label for="editPreferences">Trail Preferences</label>
+          <input id="editPreferences" type="text" maxlength="200" />
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Update User</button>
+            <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

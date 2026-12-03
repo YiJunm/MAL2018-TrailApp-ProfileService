@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Country Trust · TrailApp Sign In</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-toggle-row {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #5b4686;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .link-btn:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <main class="container auth-container">
+    <div class="card">
+      <h2 id="authTitle">Country Trust · TrailApp</h2>
+      <p class="muted" id="authSubtitle">Sign in to access your TrailApp profile and preferences.</p>
+
+      <div id="loginAlert" class="alert alert-error hidden" role="alert"></div>
+
+      <!-- Sign In View (Default) -->
+      <div id="signInSection">
+        <form id="loginForm" class="stack-form" novalidate>
+          <label for="emailInput">Email</label>
+          <input
+            id="emailInput"
+            name="email"
+            type="email"
+            autocomplete="username"
+            placeholder="e.g. grace@plymouth.ac.uk"
+            required
+          />
+
+          <label for="passwordInput">Password</label>
+          <input
+            id="passwordInput"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+
+          <button id="loginSubmitBtn" class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+
+        <div class="auth-toggle-row">
+          <span>New user? </span>
+          <button id="showRegisterBtn" class="link-btn" type="button">Register here</button>
+        </div>
+      </div>
+
+      <!-- Sign Up / Register View (Hidden until "Register here" is clicked) -->
+      <div id="registerSection" class="hidden">
+        <form id="registerForm" class="stack-form" novalidate>
+          <label for="regEmail">Email (required)</label>
+          <input
+            id="regEmail"
+            name="email"
+            type="email"
+            maxlength="120"
+            placeholder="e.g. newwalker@example.com"
+            required
+          />
+
+          <label for="regUsername">Username (required)</label>
+          <input
+            id="regUsername"
+            name="username"
+            type="text"
+            maxlength="60"
+            placeholder="Enter your username"
+            required
+          />
+
+          <label for="regLocation">Location (optional)</label>
+          <input
+            id="regLocation"
+            name="location"
+            type="text"
+            maxlength="100"
+            placeholder="e.g. Plymouth, Devon"
+          />
+
+          <label for="regPreferences">Trail Preferences (optional)</label>
+          <input
+            id="regPreferences"
+            name="preferences"
+            type="text"
+            maxlength="200"
+            placeholder="e.g. Coastal paths, woodland loops"
+          />
+
+          <button id="registerSubmitBtn" class="btn btn-primary" type="submit">
+            Create Account & Sign In
+          </button>
+        </form>
+
+        <div class="auth-toggle-row">
+          <span>Already have an account? </span>
+          <button id="showSignInBtn" class="link-btn" type="button">Back to Sign In</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = "http://localhost:5000";
+    const AUTH_API_URL = "https://web.socem.plymouth.ac.uk/COMP2001/auth/api/users";
+
+    const PRESET_ACCOUNTS = {
+      "grace@plymouth.ac.uk": {
+        user_id: 1,
+        username: "Grace Hopper",
+        password: "ISAD123!",
+        role_id: 1,
+        role: "Administrator"
+      },
+      "tim@plymouth.ac.uk": {
+        user_id: 2,
+        username: "Tim Berners-Lee",
+        password: "COMP2001!",
+        role_id: 2,
+        role: "General User"
+      },
+      "ada@plymouth.ac.uk": {
+        user_id: 3,
+        username: "Ada Lovelace",
+        password: "insecurePassword",
+        role_id: 2,
+        role: "General User"
+      }
+    };
+
+    const authTitle = document.getElementById("authTitle");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const signInSection = document.getElementById("signInSection");
+    const registerSection = document.getElementById("registerSection");
+    const showRegisterBtn = document.getElementById("showRegisterBtn");
+    const showSignInBtn = document.getElementById("showSignInBtn");
+
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginAlert = document.getElementById("loginAlert");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+
+    const registerForm = document.getElementById("registerForm");
+    const regEmailInput = document.getElementById("regEmail");
+    const regUsernameInput = document.getElementById("regUsername");
+    const regLocationInput = document.getElementById("regLocation");
+    const regPreferencesInput = document.getElementById("regPreferences");
+    const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+    function showLoginError(message) {
+      loginAlert.textContent = message;
+      loginAlert.classList.remove("hidden");
+    }
+
+    function hideLoginError() {
+      loginAlert.textContent = "";
+      loginAlert.classList.add("hidden");
+    }
+
+    showRegisterBtn.addEventListener("click", () => {
+      hideLoginError();
+      signInSection.classList.add("hidden");
+      registerSection.classList.remove("hidden");
+      authTitle.textContent = "Create TrailApp Account";
+      authSubtitle.textContent = "Register a new General User profile and sign in directly.";
+    });
+
+    showSignInBtn.addEventListener("click", () => {
+      hideLoginError();
+      registerSection.classList.add("hidden");
+      signInSection.classList.remove("hidden");
+      authTitle.textContent = "Country Trust · TrailApp";
+      authSubtitle.textContent = "Sign in to access your TrailApp profile and preferences.";
+    });
+
+    function resolveRole(email, dbRoleId, dbRoleName) {
+      if (Number(dbRoleId) === 1 || String(dbRoleName || "").toLowerCase().includes("admin")) {
+        return { role_id: 1, role: "Administrator" };
+      }
+      if (Number(dbRoleId) === 2) {
+        return { role_id: 2, role: "General User" };
+      }
+      const lower = (email || "").toLowerCase();
+      if (lower.includes("grace") || lower.startsWith("admin@")) {
+        return { role_id: 1, role: "Administrator" };
+      }
+      return { role_id: 2, role: "General User" };
+    }
+
+    async function verifyWithAuthenticator(email, password) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 2500);
+      try {
+        const res = await fetch(AUTH_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          const user = data.user || data;
+          return { authenticated: true, user };
+        }
+        if (res.status === 401 || res.status === 400 || res.status === 404) {
+          return { authenticated: false, reason: "Invalid email or password." };
+        }
+        return { authenticated: null };
+      } catch {
+        clearTimeout(timer);
+        return { authenticated: null };
+      }
+    }
+
+    async function lookupProfileInService(email) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 1500);
+      try {
+        const res = await fetch(`${API_BASE}/api/users`, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        const users = await res.json();
+        if (!Array.isArray(users)) return null;
+        return users.find((u) => u.email && u.email.trim().toLowerCase() === email) || null;
+      } catch {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideLoginError();
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      if (!email || !email.includes("@")) {
+        showLoginError("Please enter a valid email address.");
+        return;
+      }
+      if (!password) {
+        showLoginError("Password is required.");
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.textContent = "Signing In...";
+
+      try {
+        const preset = PRESET_ACCOUNTS[email];
+        const authResult = await verifyWithAuthenticator(email, password);
+
+        let isValid = false;
+        let baseUser = null;
+
+        if (authResult.authenticated === true) {
+          isValid = true;
+          baseUser = authResult.user || {};
+        } else if (authResult.authenticated === false) {
+          if (preset && preset.password === password) {
+            isValid = true;
+            baseUser = preset;
+          } else {
+            showLoginError(authResult.reason || "Invalid email or password.");
+            return;
+          }
+        } else {
+          if (!preset || preset.password !== password) {
+            showLoginError("Invalid email or password.");
+            return;
+          }
+          isValid = true;
+          baseUser = preset;
+        }
+
+        if (!isValid) {
+          showLoginError("Authentication failed.");
+          return;
+        }
+
+        const profileRecord = await lookupProfileInService(email);
+        const roleInfo = resolveRole(
+          email,
+          (profileRecord && profileRecord.role_id) || baseUser.role_id,
+          (profileRecord && profileRecord.role_name) || baseUser.role
+        );
+
+        const safeSession = {
+          user_id: (profileRecord && profileRecord.user_id) || baseUser.user_id || null,
+          email,
+          username:
+            (profileRecord && profileRecord.username) ||
+            baseUser.username ||
+            email.split("@")[0],
+          role_id: roleInfo.role_id,
+          role: roleInfo.role
+        };
+
+        sessionStorage.setItem("trailapp_session", JSON.stringify(safeSession));
+        window.location.replace("/index.html");
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Sign In";
+      }
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideLoginError();
+
+      const email = regEmailInput.value.trim().toLowerCase();
+      const username = regUsernameInput.value.trim();
+      const location = regLocationInput.value.trim();
+      const preferences = regPreferencesInput.value.trim();
+
+      if (!email || !email.includes("@")) {
+        showLoginError("Please enter a valid email address to register.");
+        return;
+      }
+      if (!username) {
+        showLoginError("Username is required to create a new account.");
+        return;
+      }
+
+      registerSubmitBtn.disabled = true;
+      registerSubmitBtn.textContent = "Creating Account...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/users`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-User-Role": "General User"
+          },
+          body: JSON.stringify({
+            username,
+            email,
+            location,
+            difficulty: "Moderate",
+            preferences,
+            bio: "",
+            saved_trails: [],
+            role_id: 2
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status} ${errText}`);
+        }
+
+        const created = await res.json();
+        const safeSession = {
+          user_id: (created && created.user_id) || null,
+          email,
+          username: (created && created.username) || username,
+          role_id: 2,
+          role: "General User"
+        };
+
+        sessionStorage.setItem("trailapp_session", JSON.stringify(safeSession));
+        window.location.replace("/index.html");
+      } catch (err) {
+        showLoginError(`Registration failed: ${err.message}`);
+      } finally {
+        registerSubmitBtn.disabled = false;
+        registerSubmitBtn.textContent = "Create Account & Sign In";
+      }
+    });
+  </script>
+</body>
+</html>
