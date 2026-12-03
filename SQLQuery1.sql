@@ -1,3 +1,4 @@
+
 CREATE OR ALTER PROCEDURE CW2.sp_DeleteUser
     @UserID INT
 AS

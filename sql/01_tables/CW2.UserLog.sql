@@ -1,0 +1,30 @@
+USE [TrailAppDB]
+GO
+
+/****** Object:  Table [CW2].[UserLog]    Script Date: 12/3/2026 2:07:57 PM ******/
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TABLE [CW2].[UserLog](
+	[LogID] [int] IDENTITY(1,1) NOT NULL,
+	[UserID] [int] NULL,
+	[Username] [varchar](50) NULL,
+	[Action] [varchar](20) NULL,
+	[LogTimestamp] [datetime2](7) NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[LogID] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [CW2].[UserLog] ADD  DEFAULT ('INSERT') FOR [Action]
+GO
+
+ALTER TABLE [CW2].[UserLog] ADD  DEFAULT (sysdatetime()) FOR [LogTimestamp]
+GO
+
+
