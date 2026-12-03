@@ -1,80 +1,38 @@
-\# TrailApp · ProfileService Microservice (COMP2001 / MAL2018 CW2)
+# TrailApp ProfileService (COMP2001 / MAL2018 CW2)
 
+Backend and frontend files for the Country Trust TrailApp ProfileService. Built with Python (Flask) and connected to a Microsoft SQL Server database (`TrailAppDB`, `CW2` schema) to handle user login, profiles, roles, and activity preferences.
 
+## Links & Docker Images
+- **GitHub:** `https://github.com/YiJunm/MAL2018-TrailApp-ProfileService` (`YiJunm`)
+- **Backend Image:** `simyj/trailapp-profileservice-api:latest`
+- **Frontend Image:** `simyj/trailapp-profileservice-ui:latest`
 
-A containerised RESTful microservice built with Python (Flask) and Microsoft SQL Server (`CW2` schema) to manage user profiles, roles, and activity preferences for the Country Trust TrailApp.
+## Project Files
+- `app.py` – Flask REST API and Swagger (Flasgger) endpoints
+- `docker-compose.yml` & `Dockerfile` – Container setup for running the API and UI
+- `requirements.txt` – Python libraries (`Flask`, `flask-cors`, `flasgger`, `pyodbc`)
+- `sql/01_tables/` – `CW2` table scripts (`Activities`, `ACTIVITY_TYPE`, `ROLES`, `USER_PREFERENCE`, `UserLog`, `Users`)
+- `sql/02_views/` – `vw_UserProfile` view script
+- `sql/03_stored_procedures/` – Stored procedures for user CRUD (`sp_CreateUserProfile`, `sp_DeleteUser`, `sp_DeleteUserProfile`, `sp_GetUser`, `sp_GetUserProfiles`, `sp_InsertUser`, `sp_UpdateUser`)
+- `sql/04_triggers/` – `trg_AfterUserInsert` trigger script
+- `frontend/` – Web pages and assets (`index.html`, `login.html`, `js/app.js`, `css/style.css`, `server.py`)
 
-
-
-\## Repository \& Deployment Details
-
-\- \*\*GitHub Username:\*\* `YiJunm`
-
-\- \*\*Repository:\*\* `https://github.com/YiJunm/MAL2018-TrailApp-ProfileService`
-
-\- \*\*Docker Hub Image (API):\*\* `simyj/trailapp-profileservice-api:latest`
-
-\- \*\*Docker Hub Image (UI):\*\* `simyj/trailapp-profileservice-ui:latest`
-
-
-
-\## Project Structure
-
-\- `app.py` — Flask RESTful API \& Swagger (Flasgger) specification for `ProfileService`
-
-\- `docker-compose.yml` — Multi-container orchestration for API and frontend UI
-
-\- `Dockerfile` — Container build instructions for the backend service
-
-\- `requirements.txt` — Python dependencies (`Flask`, `flask-cors`, `flasgger`, `pyodbc`)
-
-\- `sql/01\_tables/` — `CW2` table DDL scripts (`Activities`, `ACTIVITY\_TYPE`, `ROLES`, `USER\_PREFERENCE`, `UserLog`, `Users`)
-
-\- `sql/02\_views/` — `CW2` view script (`vw\_UserProfile`)
-
-\- `sql/03\_stored\_procedures/` — `CW2` stored procedures (`sp\_CreateUserProfile`, `sp\_DeleteUser`, `sp\_DeleteUserProfile`, `sp\_GetUser`, `sp\_GetUserProfiles`, `sp\_InsertUser`, `sp\_UpdateUser`)
-
-\- `sql/04\_triggers/` — `CW2` trigger script (`trg\_AfterUserInsert`)
-
-\- `frontend/` — Web interface (`index.html`, `login.html`, `js/app.js`, `css/style.css`, `server.py`)
-
-
-
-\## API Endpoints (`/api`)
-
-| Method | Endpoint | Description |
-
+## API Routes (`/api`)
+| Method | Route | What it does |
 | :--- | :--- | :--- |
+| `GET` | `/api/health` | Checks API status and SQL Server `CW2` connection |
+| `POST` | `/api/login` | Verifies login credentials and returns user profile and role |
+| `GET` | `/api/users` | Lists all user profiles (Administrator view) |
+| `GET` | `/api/users/<user_id>` | Gets a single user profile by ID |
+| `POST` | `/api/users` | Adds a new user profile after checking duplicate email/username |
+| `PUT` | `/api/users/<user_id>` | Updates user profile details and activity preferences |
+| `DELETE` | `/api/users/<user_id>` | Deletes a user profile and its preference records |
 
-| `GET` | `/api/health` | Health check and SQL Server `CW2` connection verification |
+Swagger UI is at `http://localhost:5000/apidocs`.
 
-| `POST` | `/api/login` | Authenticate user credentials and retrieve profile/role |
-
-| `GET` | `/api/users` | Retrieve all user profiles (`Administrator` view) |
-
-| `GET` | `/api/users/<user\_id>` | Retrieve a single user profile by ID |
-
-| `POST` | `/api/users` | Create a new user profile (with duplicate email/username check) |
-
-| `PUT` | `/api/users/<user\_id>` | Update an existing user profile and activity preferences |
-
-| `DELETE` | `/api/users/<user\_id>` | Delete a user profile and associated preference records |
-
-
-
-Swagger UI is available at: `http://localhost:5000/apidocs`
-
-
-
-\## Running with Docker Compose
-
-1\. Ensure Microsoft SQL Server is running locally on port `1433` with database `TrailAppDB` and schema `CW2` initialised.
-
-2\. Start the containers:
-
-&#x20;  ```bash
-
-&#x20;  docker compose pull
-
-&#x20;  docker compose up -d
-
+## Local Setup (Docker)
+1. Start Microsoft SQL Server on port `1433` with `TrailAppDB` and the `CW2` schema ready.
+2. Run in the project folder:
+   ```bash
+   docker compose pull
+   docker compose up -d
