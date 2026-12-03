@@ -8,7 +8,7 @@ app = Flask(__name__)
 CORS(app)
 swagger = Swagger(app)
 
-# SQL Server 连接配置（容器内通过 host.docker.internal 访问宿主机 1433 端口）
+# SQL Server connection configuration (access host port 1433 from container via host.docker.internal)
 DB_SERVER = os.getenv("DB_SERVER", "host.docker.internal,1433")
 DB_NAME = os.getenv("DB_NAME", "TrailAppDB")
 DB_USER = os.getenv("DB_USER", "sa")
@@ -24,7 +24,7 @@ CONN_STR = (
     "TrustServerCertificate=yes;"
 )
 
-# 题目 Table 2 认证账号与默认档案补充信息
+# Table 2 preset credential accounts and default profile supplemental information
 PRESET_CREDENTIALS = {
     "grace@plymouth.ac.uk": {
         "username": "Grace Hopper",
@@ -95,7 +95,7 @@ def is_authorised_for_user(target_user_id):
 
 
 def fetch_user_preferences_map(cursor):
-    """从 CW2.USER_PREFERENCE JOIN CW2.ACTIVITY_TYPE 读取每个用户的活动偏好名称"""
+    """Retrieve each user's activity preference names from CW2.USER_PREFERENCE JOIN CW2.ACTIVITY_TYPE"""
     prefs_map = {}
     cursor.execute("""
         SELECT up.UserID, atp.ActivityName
@@ -110,7 +110,7 @@ def fetch_user_preferences_map(cursor):
 
 
 def sync_user_preferences(cursor, user_id, pref_text):
-    """将用户偏好文本同步写入 CW2.ACTIVITY_TYPE 与 CW2.USER_PREFERENCE"""
+    """Synchronize user preference text into CW2.ACTIVITY_TYPE and CW2.USER_PREFERENCE"""
     cursor.execute("DELETE FROM CW2.USER_PREFERENCE WHERE UserID = ?", (user_id,))
     items = [p.strip() for p in str(pref_text or "").split(",") if p.strip()]
     for name in items[:5]:
