@@ -199,8 +199,7 @@ def login():
     """Authenticate user with email and password against Table 2 & CW2.Users
     ---
     tags:
-      - Authentication
-    parameters:
+      - Authentication    parameters:
       - name: body
         in: body
         required: true

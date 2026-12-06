@@ -21,7 +21,5 @@ END
 
 GO
 
-ALTER TABLE [CW2].[Users] DISABLE TRIGGER [trg_AfterUserInsert]
-GO
 
 

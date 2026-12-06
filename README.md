@@ -13,7 +13,7 @@ Backend and frontend files for the Country Trust TrailApp ProfileService. Built 
 - `requirements.txt` – Python libraries (`Flask`, `flask-cors`, `flasgger`, `pyodbc`)
 - `sql/01_tables/` – `CW2` table scripts (`Activities`, `ACTIVITY_TYPE`, `ROLES`, `USER_PREFERENCE`, `UserLog`, `Users`)
 - `sql/02_views/` – `vw_UserProfile` view script
-- `sql/03_stored_procedures/` – Stored procedures for user CRUD (`sp_CreateUserProfile`, `sp_DeleteUser`, `sp_DeleteUserProfile`, `sp_GetUser`, `sp_GetUserProfiles`, `sp_InsertUser`, `sp_UpdateUser`)
+- `sql/03_stored_procedures/` – Stored procedures for user CRUD (`sp_DeleteUser`, `sp_GetUser`, `sp_InsertUser`, `sp_UpdateUser`)
 - `sql/04_triggers/` – `trg_AfterUserInsert` trigger script
 - `frontend/` – Web pages and assets (`index.html`, `login.html`, `js/app.js`, `css/style.css`, `server.py`)
 
